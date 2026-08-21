@@ -1,5 +1,6 @@
 import dotenv
 import os
+import requests
 dotenv.load_dotenv('.env')
 
 import sys
@@ -9,9 +10,8 @@ import DbLabs
 
 from PySide6.QtUiTools import QUiLoader
 from PySide6.QtCore import QFile
-from PySide6.QtWidgets import QApplication,QRadioButton,QLineEdit, QListWidget, QLabel, QCheckBox,QDialogButtonBox
-
-
+from PySide6.QtWidgets import QApplication, QRadioButton, QLineEdit, QListWidget, QLabel, QCheckBox, QDialogButtonBox, \
+    QMessageBox
 
 bd = DbLabs.buscaDominio()
 
@@ -25,6 +25,21 @@ file.open(QFile.ReadOnly) # define o como interagir
 window = loader.load(file) # carrega o arquivo em uma janela
 file.close()
 
+
+def requisitar(endpoint,js):
+
+
+    session = requests.Session()
+
+
+    resp = session.post(
+        f"http://{os.getenv('SERVERSIDE')}/{endpoint}",
+        json=js,
+        timeout=(2, 200)
+    )
+
+    resp.raise_for_status()
+    return resp.json()
 
 def listPastasExistentes():
 
@@ -60,7 +75,7 @@ def  nameFormater(name: str,M1=False):
 
     name.upper()
 
-    siglas = ['LTDA', 'EIRELI', 'EPP', 'FL']
+    siglas = ['LTDA', 'EIRELI', 'EPP', 'FL', 'SPE']
     minusc = ['DE' , 'DA', 'DO', 'A' ,'E', 'O', '&']
 
     slices = name.split(' ')
@@ -127,7 +142,7 @@ class Form:
 
         self.lista.itemClicked.connect(self.selectionChanged)
         self.CBM1.clicked.connect(self.selectionChanged)
-        self.OKCancel.accepted.connect(self.geraJson)
+        self.OKCancel.accepted.connect(self.enviaJson)
 
         self.SN.clicked.connect(self.manualChangeTribut)
         self.LP.clicked.connect(self.manualChangeTribut)
@@ -206,8 +221,7 @@ class Form:
         self.changeTribut()
 
 
-
-    def geraJson(self):
+    def enviaJson(self):
 
 
         if self.nomePasta and self.tributacao:
@@ -223,15 +237,27 @@ class Form:
 
 
             }
-            print(js)
+
+            resposta = requisitar('novaPasta', js)
+            print(resposta)
+
+            if resposta == 200:
+
+                QMessageBox.information(None, "pasta criada", "Pasta criada com sucesso !")
+
+                sucesso = True
+
+            else:
+                QMessageBox.information(None, "pasta criada", "Ocorreu um erro ao criar a pasta, caso persista, entre em contato com o TI")
+                sucesso = False
+
 
         else:
             print('Preencha todos os campos')
-            js = {}
+            sucesso = False
 
-        return js
-
-
+        if sucesso:
+            window.close()
 
 
 MainForm = Form()
