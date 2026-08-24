@@ -242,21 +242,22 @@ class Form:
 
             try:
                 resposta = requisitar('novaPasta', js)
+
                 print(resposta)
 
             except requests.exceptions.ConnectTimeout:
 
-                resposta = 0
+                resposta = [0]
 
 
 
-            if resposta == 200:
+            if resposta[0] == 200:
 
                 QMessageBox.information(None, "pasta criada", "Pasta criada com sucesso !")
 
                 sucesso = True
 
-            elif resposta == 0:
+            elif resposta[0] == 0:
                 QMessageBox.information(None, "pasta Não criada",
                                         f"Não foi possível se conectar ao serviço do servidor! ({os.getenv('SERVERSIDE')})")
                 sucesso = False
@@ -274,6 +275,10 @@ class Form:
         if sucesso:
             window.close()
 
+            try:
+                os.startfile(fr'\\{os.getenv('SERVERSIDE').split(':')[0]}\Ethos\SERVIDOR\{self.tributacao}\Clientes ativos\{self.nomePasta}')
+            except FileNotFoundError:
+                print('Ocorreu um erro ao tentar abrir a pasta')
 
 MainForm = Form()
 
