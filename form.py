@@ -238,8 +238,17 @@ class Form:
 
             }
             print(js)
-            resposta = requisitar('novaPasta', js)
-            print(resposta)
+
+
+            try:
+                resposta = requisitar('novaPasta', js)
+                print(resposta)
+
+            except requests.exceptions.ConnectTimeout:
+
+                resposta = 0
+
+
 
             if resposta == 200:
 
@@ -247,8 +256,14 @@ class Form:
 
                 sucesso = True
 
+            elif resposta == 0:
+                QMessageBox.information(None, "pasta Não criada",
+                                        f"Não foi possível se conectar ao serviço do servidor! ({os.getenv('SERVERSIDE')})")
+                sucesso = False
+
+
             else:
-                QMessageBox.information(None, "pasta criada", "Ocorreu um erro ao criar a pasta, caso persista, entre em contato com o TI")
+                QMessageBox.information(None, "pasta Não criada", "Ocorreu um erro ao criar a pasta, caso persista, entre em contato com o TI")
                 sucesso = False
 
 
