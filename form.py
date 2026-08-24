@@ -237,7 +237,7 @@ class Form:
 
 
             }
-
+            print(js)
             resposta = requisitar('novaPasta', js)
             print(resposta)
 
