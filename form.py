@@ -1,3 +1,5 @@
+import json
+
 import dotenv
 import os
 import requests
@@ -18,6 +20,10 @@ bd = DbLabs.buscaDominio()
 
 app = QApplication(sys.argv)
 loader = QUiLoader() # Defile o responsável por carregar o objeto do arquivo
+
+with open("UI/configs.json", "r", encoding="utf-8") as file: configs = json.load(file)
+
+raiz = configs['raiz']
 
 file = QFile("./UI/mainui.ui") # cria o objeto do arquivo
 file.open(QFile.ReadOnly) # define o como interagir
@@ -47,7 +53,7 @@ def listPastasExistentes():
 
     for tribut in ['Simples Nacional', 'Lucro Real', 'Lucro Presumido']:
 
-        for p in os.listdir(fr'\\servidor\Ethos\SERVIDOR\{tribut}\Clientes ativos'):
+        for p in os.listdir(fr'{raiz}\{tribut}\Clientes ativos'):
 
             try:
                  cod = p.split(' - ')[-1]

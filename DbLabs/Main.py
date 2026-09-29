@@ -316,21 +316,18 @@ class buscaDominio:
     def tabelaRegimes(self):
 
         sql = """
-
-              SELECT geempre.razao_emp as razao,
-                     geempre.codi_emp as cod,
-                     geempre.stat_emp as stat,
-
-                     EFPARAMETRO_VIGENCIA.RFED_PAR regime
-
-              FROM bethadba.geempre,
-                   bethadba.EFPARAMETRO_VIGENCIA
-
-              WHERE EFPARAMETRO_VIGENCIA.VIGENCIA_PAR = (SELECT max(EFPARAMETRO_VIGENCIA.VIGENCIA_PAR)
-                                                         FROM bethadba.EFPARAMETRO_VIGENCIA
-                                                         WHERE geempre.codi_emp = EFPARAMETRO_VIGENCIA.CODI_EMP)
-                AND geempre.codi_emp = EFPARAMETRO_VIGENCIA.CODI_EMP
-
+            SELECT e.razao_emp AS razao,
+               e.codi_emp AS cod,
+               e.stat_emp AS stat,
+               p.RFED_PAR AS regime
+            FROM bethadba.geempre e
+            LEFT JOIN bethadba.EFPARAMETRO_VIGENCIA p
+                   ON e.codi_emp = p.CODI_EMP
+                  AND p.VIGENCIA_PAR = (
+                      SELECT MAX(p2.VIGENCIA_PAR)
+                      FROM bethadba.EFPARAMETRO_VIGENCIA p2
+                      WHERE p2.CODI_EMP = e.codi_emp
+                )
 
               """
 
